@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Survival Master | Mobile & Desktop</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0f172a;
+            --card: rgba(30, 41, 59, 0.7);
+            --accent: #38bdf8;
+            --gold: #fbbf24;
+            --text: #f1f5f9;
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(circle at top, #1e293b, #0f172a);
+            color: var(--text);
+            margin: 0;
+            padding: 15px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container { width: 100%; max-width: 800px; }
+
+        /* HEADER */
+        header { text-align: center; margin-bottom: 20px; padding-top: 10px; }
+        h1 { 
+            font-family: 'Orbitron', sans-serif; 
+            font-size: clamp(1.5rem, 8vw, 2.2rem); 
+            color: var(--accent);
+            margin: 0;
+            text-transform: uppercase;
+        }
+
+        /* MISSION BOX */
+        .mission-card {
+            background: var(--card);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        #loc-name { color: var(--gold); font-family: 'Orbitron', sans-serif; font-size: 1.4rem; margin-bottom: 10px; }
+        #loc-brief { font-size: 0.95rem; line-height: 1.5; color: #cbd5e1; }
+
+        /* BUTTON */
+        #roll-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #6366f1, #a855f7);
+            color: white;
+            border: none;
+            padding: 18px;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 15px;
+            cursor: pointer;
+            margin-bottom: 25px;
+            font-family: 'Orbitron', sans-serif;
+            box-shadow: 0 5px 15px rgba(99, 102, 241, 0.4);
+        }
+        #roll-btn:active { transform: scale(0.98); }
+
+        /* ITEMS GRID */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 12px;
+            margin-bottom: 100px; /* Space for bottom bar */
+        }
+
+        /* На совсем маленьких телефонах делаем в 2 колонки */
+        @media (max-width: 350px) {
+            .grid { grid-template-columns: 1fr 1fr; }
+        }
+
+        .item {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.1);
+            padding: 15px 10px;
+            border-radius: 15px;
+            text-align: center;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 70px;
+        }
+        .item.selected { 
+            background: var(--accent); 
+            color: #0f172a; 
+            font-weight: bold;
+            border-color: #fff;
+        }
+
+        /* STICKY BOTTOM BAR */
+        .bottom-bar {
+            position: fixed;
+            bottom: 0; left: 0; right: 0;
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(15px);
+            padding: 15px 20px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+        }
+        .count-label { font-size: 0.8rem; opacity: 0.7; letter-spacing: 1px; }
+        #count { color: var(--gold); font-weight: bold; font-family: 'Orbitron', sans-serif; font-size: 1.2rem; }
+
+        /* HINTS */
+        .hints { font-size: 0.85rem; color: #94a3b8; font-style: italic; margin-top: 15px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Survival Sim</h1>
+    </header>
+
+    <button id="roll-btn" onclick="roll()">NEW SCENARIO</button>
+
+    <div class="mission-card">
+        <div id="loc-name">System Initialization...</div>
+        <div id="loc-brief">Press the button above to start your English speaking practice.</div>
+        <div class="hints" id="hint-text">Choose 5 items to survive.</div>
+    </div>
+
+    <div class="grid" id="grid"></div>
+</div>
+
+<div class="bottom-bar">
+    <span class="count-label">BACKPACK</span>
+    <span id="count">0 / 5</span>
+</div>
+
+<script>
+    const data = [
+        {
+            n: "ANTARCTICA 🧊",
+            b: "Your plane crashed. It's -50°C. You are 100 miles from help. Night is falling.",
+            i: ["Fuel Stove", "Down Jacket", "Ice Axe", "Sat Phone", "Dry Socks", "Snickers", "Fat Bars", "Warm Bag", "Shovel", "Flares", "Compass", "Matches"],
+            h: "Talk about heat and melting snow."
+        },
+        {
+            n: "MARS DUST 🚀",
+            b: "Oxygen leak in the habitat. You must reach the escape pod through a storm.",
+            i: ["O2 Tanks", "Lead Shield", "Solar Cells", "Seeds", "Multi-tool", "Water Unit", "Space Suit", "Radio", "Food Pack", "Battery", "Tape", "Flashlight"],
+            h: "Talk about oxygen and fixing things."
+        },
+        {
+            n: "DESERT HEAT ☀️",
+            b: "Jeep is dead in the dunes. 50°C heat. You have 1 day to find water.",
+            i: ["Water Tank", "Salt Pills", "Sunscreen", "Long Robe", "Anti-venom", "Goggles", "Mirror", "Map", "Dates", "Tarp", "Whistle", "Knife"],
+            h: "Talk about shade and saving water."
+        }
+    ];
+
+    let count = 0;
+
+    function roll() {
+        const s = data[Math.floor(Math.random() * data.length)];
+        document.getElementById('loc-name').innerText = s.n;
+        document.getElementById('loc-brief').innerText = s.b;
+        document.getElementById('hint-text').innerText = "Tips: " + s.h;
+        
+        count = 0;
+        document.getElementById('count').innerText = "0 / 5";
+        
+        const g = document.getElementById('grid');
+        g.innerHTML = "";
+        
+        s.i.forEach(name => {
+            const d = document.createElement('div');
+            d.className = 'item';
+            d.innerText = name;
+            d.onclick = function() {
+                if (this.classList.contains('selected')) {
+                    this.classList.remove('selected');
+                    count--;
+                } else if (count < 5) {
+                    this.classList.add('selected');
+                    count++;
+                }
+                document.getElementById('count').innerText = count + " / 5";
+            };
+            g.appendChild(d);
+        });
+    }
+
+    roll();
+</script>
+
+</body>
+</html>
